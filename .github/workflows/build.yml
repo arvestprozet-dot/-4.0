@@ -16,7 +16,7 @@ jobs:
         run: |
           from pathlib import Path
           from zipfile import ZipFile
-          archive = Path('TradeAgent_Source.zip')
+          archive = Path('TradeAgent_1_3_Windows.zip')
           with ZipFile(archive) as z:
               for name in ('helper/server.py', 'web/desk.js', 'windows/package.json', 'android/app/build.gradle'):
                   assert name in z.namelist(), name
