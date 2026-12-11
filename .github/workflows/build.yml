@@ -1,4 +1,4 @@
-name: Build Android and Windows
+name: Build Trade Agent for Windows
 on:
   workflow_dispatch:
   push:
@@ -6,45 +6,6 @@ on:
 permissions:
   contents: read
 jobs:
-  android:
-    name: Android APK
-    runs-on: ubuntu-latest
-    steps:
-      - uses: actions/checkout@v4
-      - name: Unpack project with its original folders
-        shell: python
-        run: |
-          from pathlib import Path
-          from zipfile import ZipFile
-          archive = Path('TradeAgent_Source.zip')
-          with ZipFile(archive) as z:
-              for name in ('helper/server.py', 'web/desk.js', 'windows/package.json', 'android/app/build.gradle'):
-                  assert name in z.namelist(), name
-              if Path('helper').is_file(): Path('helper').unlink()
-              for item in z.infolist():
-                  if item.filename.startswith(('helper/', 'web/', 'windows/', 'android/')):
-                      z.extract(item)
-
-      - uses: actions/setup-java@v4
-        with:
-          distribution: temurin
-          java-version: '17'
-      - uses: android-actions/setup-android@v3
-      - uses: gradle/actions/setup-gradle@v4
-        with:
-          gradle-version: '8.9'
-      - name: Copy web app
-        run: cp -R web/. android/app/src/main/assets/
-      - name: Install Android SDK 35
-        run: sdkmanager "platforms;android-35" "build-tools;35.0.0"
-      - name: Build debug APK
-        working-directory: android
-        run: gradle --no-daemon assembleDebug
-      - uses: actions/upload-artifact@v4
-        with:
-          name: Android-APK
-          path: android/app/build/outputs/apk/debug/app-debug.apk
-          if-no-files-found: error
   windows:
     name: Windows installer
     runs-on: windows-latest
